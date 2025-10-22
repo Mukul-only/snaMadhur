@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anomaly Detection in Subgraphs - SNA Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap");
+
+      :root {
+        --bg-primary: #0a0b0c;
+        --bg-surface: #111213;
+        --stroke: #232528;
+        --accent-primary: #5b8cff;
+        --text-primary: #e6e7ea;
+        --text-secondary: #9aa0a6;
+        --gradient: linear-gradient(135deg, #5b8cff, #7c3aed);
+      }
+
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Smooth scrolling */
+      html {
+        scroll-behavior: smooth;
+      }
+
+      /* Hero Section */
+      .hero-section {
+        background: #0a0b0c;
+        background-image: linear-gradient(135deg, #101217 0%, #1a1d25 100%);
+        border-bottom: 1px solid #5b8cff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-section::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(61, 90, 254, 0.2) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(40px);
+      }
+
+      .hero-section::after {
+        content: "";
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(91, 140, 255, 0.15) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(40px);
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 10;
+      }
+
+      /* Animations */
+      .title-animation {
+        animation: fadeInDown 0.8s ease-out;
+      }
+
+      .subtitle-animation {
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+      }
+
+      .button-animation {
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      /* Glass Panel Effect */
+      .glass-panel {
+        background: var(--bg-surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--stroke);
+        border-radius: 20px;
+      }
+
+      .glass-panel-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .glass-panel-hover:hover {
+        background: rgba(17, 18, 19, 0.9);
+        border-color: rgba(91, 140, 255, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(91, 140, 255, 0.1);
+      }
+
+      /* Primary Button */
+      .btn-primary {
+        background: var(--bg-surface);
+        color: var(--accent-primary);
+        font-weight: 600;
+        border-radius: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid var(--accent-primary);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+      }
+
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: rgba(91, 140, 255, 0.1);
+        transition: left 0.3s ease;
+      }
+
+      .btn-primary:hover::before {
+        left: 100%;
+      }
+
+      .btn-primary:hover {
+        background: rgba(17, 18, 19, 0.8);
+        border-color: rgba(91, 140, 255, 0.6);
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(91, 140, 255, 0.15);
+      }
+
+      .btn-primary:active {
+        transform: translateY(-1px);
+      }
+
+      /* Secondary Button */
+      .btn-secondary {
+        background: var(--bg-surface);
+        color: var(--accent-primary);
+        font-weight: 600;
+        border-radius: 14px;
+        border: 1.5px solid var(--accent-primary);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+      }
+
+      .btn-secondary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: rgba(91, 140, 255, 0.1);
+        transition: left 0.3s ease;
+      }
+
+      .btn-secondary:hover::before {
+        left: 100%;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(17, 18, 19, 0.8);
+        border-color: rgba(91, 140, 255, 0.6);
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(91, 140, 255, 0.15);
+      }
+
+      .btn-secondary:active {
+        transform: translateY(-1px);
+      }
+
+      /* Description Card */
+      .description-card {
+        animation: fadeInUp 0.8s ease-out 0.6s both;
+      }
+
+      /* Feature Items */
+      .feature-item {
+        animation: slideInLeft 0.8s ease-out;
+      }
+
+      .feature-item:nth-child(1) {
+        animation-delay: 0.7s;
+      }
+
+      .feature-item:nth-child(2) {
+        animation-delay: 0.85s;
+      }
+
+      /* Icon Box */
+      .icon-box {
+        width: 56px;
+        height: 56px;
+        background: var(--gradient);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 8px 20px rgba(91, 140, 255, 0.25);
+      }
+
+      /* Footer */
+      .footer-section {
+        background: linear-gradient(
+          135deg,
+          rgba(91, 140, 255, 0.05) 0%,
+          rgba(168, 85, 247, 0.05) 100%
+        );
+        border-top: 1px solid rgba(91, 140, 255, 0.2);
+        margin-top: auto;
+      }
+
+      /* Link Hover Effect */
+      a {
+        transition: color 0.3s ease;
+      }
+
+      .link-hover:hover {
+        color: var(--accent-primary);
+      }
+
+      /* Gradient Text */
+      .gradient-text {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.25rem;
+        }
+
+        h2 {
+          font-size: 1.5rem;
+        }
+
+        .hero-section::before {
+          width: 300px;
+          height: 300px;
+          top: -30%;
+          right: -20%;
+        }
+
+        .hero-section::after {
+          width: 250px;
+          height: 250px;
+          bottom: -20%;
+          left: -10%;
+        }
+      }
+
+      /* Scrollbar Styling */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--bg-primary);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: rgba(91, 140, 255, 0.4);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(91, 140, 255, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Hero Section -->
+    <div class="hero-section pt-20 pb-24 px-4 sm:px-6 lg:px-8">
+      <div class="hero-content max-w-4xl mx-auto text-center">
+        <!-- Title -->
+        <h1
+          class="title-animation text-4xl sm:text-5xl lg:text-6xl font-bold mb-4 leading-tight"
+        >
+          Anomaly Detection in <span class="gradient-text">Social Graph</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p
+          class="subtitle-animation text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed"
+          style="color: var(--text-secondary)"
+        >
+          <span class="font-semibold text-accent-primary">TOPIC:</span> Subgraph
+          Anomaly Detection
+        </p>
+
+        <!-- Action Buttons -->
+        <div
+          class="button-animation flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
+        >
+          <a
+            href="https://docs.google.com/presentation/d/1yb5SkiVDtngt_rLmMKPfe9_bbOif6kO8/edit?slide=id.p1#slide=id.p1"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary px-8 sm:px-10 py-3 sm:py-4 text-base sm:text-lg w-full sm:w-auto"
+          >
+            📊 PPT Presentation
+          </a>
+          <a
+            href="https://colab.research.google.com/drive/1mdZFCfkdaiybRRFf9PB8CQClbycIZXnZ?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary px-8 sm:px-10 py-3 sm:py-4 text-base sm:text-lg w-full sm:w-auto"
+          >
+            🐍 Python Code
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div class="max-w-4xl mx-auto">
+        <!-- Student Info -->
+        <div
+          class="glass-panel p-6 rounded-2xl mb-8 border-l-4 border-accent-secondary"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          >
+            <div>
+              <p class="text-gray-400 text-sm">Student</p>
+              <p class="text-xl font-semibold text-accent-primary">
+                MADHUR SHARMA
+              </p>
+            </div>
+            <div>
+              <p class="text-gray-400 text-sm">Roll Number</p>
+              <p class="text-xl font-semibold text-accent-secondary">
+                205124051
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Section -->
+        <div class="description-card glass-panel p-8 sm:p-12 mb-16 shadow-lg">
+          <h2 class="text-2xl sm:text-3xl font-bold mb-8">
+            Understanding Anomaly Detection in Social Graphs
+          </h2>
+
+          <div class="space-y-8 text-gray-300 leading-relaxed">
+            <!-- Section 1: What is Anomaly Detection -->
+            <div>
+              <h3 class="text-xl font-semibold text-accent-primary mb-4">
+                What is Anomaly Detection in Social Graphs?
+              </h3>
+              <p class="text-base sm:text-lg mb-4">
+                Anomaly detection in social graphs refers to the process of
+                identifying nodes, edges, or substructures that deviate
+                significantly from the expected or normal behavior patterns
+                within a social network. In the context of social networks,
+                anomalies can represent fraudulent accounts, bot networks, spam
+                campaigns, suspicious user behavior, or other malicious
+                activities that threaten network integrity.
+              </p>
+              <p class="text-base sm:text-lg">
+                Social networks are complex systems where millions of users
+                interact through various connections. These networks exhibit
+                certain statistical properties and behavioral patterns.
+                Anomalies are observations that do not conform to these expected
+                patterns, making them critical to identify for maintaining
+                network security, user trust, and data quality.
+              </p>
+            </div>
+
+            <!-- Section 2: Subgraph Anomaly Detection -->
+            <div class="glass-panel p-6 rounded-xl bg-opacity-50">
+              <h3 class="text-xl font-semibold text-accent-primary mb-4">
+                What is Subgraph Anomaly Detection?
+              </h3>
+              <p class="text-base sm:text-lg mb-4">
+                Subgraph anomaly detection is a specialized approach that
+                focuses on identifying anomalous patterns within substructures
+                of a larger social network. Rather than analyzing individual
+                nodes or edges, this method examines groups of interconnected
+                nodes and their relationships to detect suspicious communities
+                or structural patterns.
+              </p>
+              <p class="text-base sm:text-lg mb-4">
+                A subgraph is a subset of vertices and edges from the original
+                graph. Anomalous subgraphs typically exhibit unusual
+                characteristics such as:
+              </p>
+              <ul
+                class="list-disc list-inside space-y-2 text-base sm:text-lg ml-2"
+              >
+                <li>
+                  <span class="text-accent-primary font-semibold"
+                    >Unusual density:</span
+                  >
+                  Subgraphs with abnormally high or low connection density
+                </li>
+                <li>
+                  <span class="text-accent-primary font-semibold"
+                    >Suspicious patterns:</span
+                  >
+                  Cliques, stars, or other structural patterns that indicate
+                  coordinated behavior
+                </li>
+                <li>
+                  <span class="text-accent-primary font-semibold"
+                    >Temporal anomalies:</span
+                  >
+                  Sudden changes in connection patterns or activity bursts
+                </li>
+                <li>
+                  <span class="text-accent-primary font-semibold"
+                    >Attribute anomalies:</span
+                  >
+                  Nodes with unusual metadata or properties compared to their
+                  neighbors
+                </li>
+              </ul>
+            </div>
+
+            <!-- Section 3: Methods -->
+            <div>
+              <h3 class="text-xl font-semibold text-accent-primary mb-4">
+                Methods of Subgraph Anomaly Detection
+              </h3>
+              <div class="space-y-4">
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    1. Statistical Methods
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    These methods model the expected distribution of graph
+                    properties and identify subgraphs that deviate significantly
+                    from this distribution. Techniques include z-score analysis,
+                    hypothesis testing, and distribution fitting.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    2. Machine Learning Approaches
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Supervised and unsupervised learning methods such as
+                    clustering, classification, and ensemble methods are used to
+                    learn normal patterns and identify deviations. These include
+                    Random Forests, SVM, and neural networks.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    3. Graph-Based Methods
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    These methods leverage graph properties and structural
+                    characteristics. They analyze spectral properties, community
+                    structure, centrality measures, and motif patterns to detect
+                    anomalies.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    4. Density-Based Methods
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    These techniques identify subgraphs with unusual density
+                    patterns. They examine local density variations and compare
+                    them against expected density distributions in the network.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    5. Temporal Methods
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    For dynamic networks, temporal methods track changes in
+                    subgraph properties over time and identify sudden shifts or
+                    unusual evolution patterns in network structure.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Algorithms -->
+            <div>
+              <h3 class="text-xl font-semibold text-accent-primary mb-4">
+                Algorithms for Anomaly Detection
+              </h3>
+              <div class="space-y-4">
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Isolation Forest
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    An ensemble method that isolates anomalies by randomly
+                    selecting features and split values. Anomalies are isolated
+                    faster, requiring fewer splits in the decision tree.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Local Outlier Factor (LOF)
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Computes local density of each point and compares it with
+                    neighbors. Points with significantly lower density than
+                    their neighbors are flagged as anomalies.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 One-Class SVM
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Learns the boundary of normal data and identifies points
+                    outside this boundary as anomalies. Effective for
+                    high-dimensional graph feature spaces.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Spectral Methods
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Analyzes eigenvalues and eigenvectors of the graph Laplacian
+                    matrix. Anomalous subgraphs exhibit unusual spectral
+                    properties compared to normal structures.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Autoencoder Neural Networks
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Deep learning approach that learns compressed
+                    representations of normal subgraphs. Reconstruction error
+                    indicates anomalies in new data.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Graph Convolutional Networks (GCN)
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Neural network architecture designed for graph-structured
+                    data. Learns node embeddings that capture structural
+                    information for anomaly detection.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Community Detection + Anomaly Scoring
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    First identifies communities using algorithms like Louvain
+                    or Label Propagation, then scores communities based on
+                    structural properties to find anomalous groups.
+                  </p>
+                </div>
+                <div class="glass-panel p-4 rounded-lg">
+                  <h4 class="font-semibold text-accent-secondary mb-2">
+                    🔹 Motif-Based Detection
+                  </h4>
+                  <p class="text-sm text-gray-400">
+                    Identifies frequent motifs (small subgraph patterns) in
+                    normal networks and flags subgraphs with unusual motif
+                    distributions as anomalies.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Highlight Box -->
+            <div
+              class="glass-panel p-6 rounded-2xl border-l-4 border-accent-primary"
+            >
+              <p class="text-sm sm:text-base text-gray-300">
+                <span class="font-semibold text-accent-primary"
+                  >💡 Key Insight:</span
+                >
+                Effective anomaly detection in social graphs requires a
+                combination of statistical rigor, machine learning
+                sophistication, and domain knowledge about network behavior. The
+                choice of algorithm depends on the specific characteristics of
+                the network, the type of anomalies to detect, and computational
+                constraints.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Links Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+          <!-- PPT Card -->
+          <div
+            class="glass-panel glass-panel-hover p-8 rounded-2xl text-center"
+          >
+            <div class="mb-4">
+              <div
+                class="inline-flex items-center justify-center w-14 h-14 rounded-xl"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    rgba(91, 140, 255, 0.2),
+                    rgba(168, 85, 247, 0.2)
+                  );
+                  border: 1px solid rgba(91, 140, 255, 0.3);
+                "
+              >
+                <span class="text-2xl">📊</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">View Presentation</h3>
+            <p class="text-gray-400 mb-6 text-sm">
+              Access the detailed project presentation with visualizations and
+              findings.
+            </p>
+            <a
+              href="https://docs.google.com/presentation/d/1yb5SkiVDtngt_rLmMKPfe9_bbOif6kO8/edit?slide=id.p1#slide=id.p1"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block text-accent-primary font-semibold link-hover"
+            >
+              Open PPT →
+            </a>
+          </div>
+
+          <!-- Code Card -->
+          <div
+            class="glass-panel glass-panel-hover p-8 rounded-2xl text-center"
+          >
+            <div class="mb-4">
+              <div
+                class="inline-flex items-center justify-center w-14 h-14 rounded-xl"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    rgba(255, 111, 97, 0.2),
+                    rgba(255, 138, 128, 0.2)
+                  );
+                  border: 1px solid rgba(255, 111, 97, 0.3);
+                "
+              >
+                <span class="text-2xl">🐍</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Explore Code</h3>
+            <p class="text-gray-400 mb-6 text-sm">
+              Run and experiment with the Python implementation in Google Colab.
+            </p>
+            <a
+              href="https://colab.research.google.com/drive/1mdZFCfkdaiybRRFf9PB8CQClbycIZXnZ?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block text-accent-secondary font-semibold link-hover"
+            >
+              Open Colab →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-section py-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+          <div class="text-center md:text-left">
+            <h4 class="font-semibold mb-2 text-accent-primary">Course</h4>
+            <p class="text-gray-400 text-sm">Social Network Analysis (SNA)</p>
+          </div>
+          <div class="text-center md:text-left">
+            <h4 class="font-semibold mb-2 text-accent-primary">Project</h4>
+            <p class="text-gray-400 text-sm">Anomaly Detection in Subgraphs</p>
+          </div>
+          <div class="text-center md:text-left">
+            <h4 class="font-semibold mb-2 text-accent-primary">Semester</h4>
+            <p class="text-gray-400 text-sm">3rd Semester, MCA</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
